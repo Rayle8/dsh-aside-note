@@ -12,6 +12,7 @@ export function NoteList(props) {
     showOpen, toggleOpen, openItems, openCount, total, row,
     showDone, toggleDone, doneItems,
     confirmClear, askClearConfirm, dismissClearConfirm, confirmClearDone,
+    announcement = '',
   } = props
   return     h(
         'div',
@@ -90,5 +91,8 @@ export function NoteList(props) {
               )
             : null,
         ),
+        // Announce keyboard/drag moves to screen readers without adding visible
+        // copy. The region exists from the first render so a later move is read.
+        h('div', { className: 'dsh-an-live', role: 'status', 'aria-live': 'polite' }, announcement),
       )
 }

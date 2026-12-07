@@ -6,6 +6,16 @@ This file records user-visible changes only. Screenshots, marketplace listing ma
 
 ## next-released
 
+<!-- app-update-notes:en:start -->
+### Added
+- **Drag to reorder:** open notes can be reordered directly by dragging the row (outside interactive controls) or by using the micro-grip nestled inside the row's left edge — or by focusing the grip and pressing the up/down arrow keys. The new order is saved immediately and survives closing the panel, refreshing and switching tabs. Completed notes keep their completion-time order and have no handle. The reorder is sent to the host as an order-only update, so concurrent notes from other tabs are not rewritten.
+<!-- app-update-notes:en:end -->
+
+<!-- app-update-notes:zh:start -->
+### 新增
+- **拖动排序：** 未完成便笺支持直接按住行内非交互区拖动，也可拖动行左内缘浮现的微把手（或键盘聚焦后按上下方向键）调整顺序；新顺序立即保存，关闭面板、刷新页面或切换标签页都保持。已完成便笺仍按完成时间排序，不参与拖动。拖动只向宿主提交顺序本身，不会重写其他标签页同时新增的便笺。
+<!-- app-update-notes:zh:end -->
+
 ## 1.2.1
 
 <!-- app-update-notes:en:start -->

@@ -68,8 +68,38 @@ body{--an-space-1:4px;--an-space-2:8px;--an-space-3:12px;--an-space-4:16px;--an-
 .dsh-an-clearConfirmActions{display:flex;align-items:center;flex:none;gap:var(--an-space-1)}
 .dsh-an-doneRows{margin-top:var(--an-space-2)}
 .dsh-an-rows{list-style:none;margin:0;padding:0;border:0.5px solid var(--dsw-alias-settings-card-stroke);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-settings-card-fill);overflow:hidden}
-.dsh-an-row{display:flex;align-items:flex-start;gap:var(--an-space-2);padding:var(--an-space-2);border-top:0.5px solid var(--an-divider);transition:var(--an-transition)}
+.dsh-an-row{position:relative;display:flex;align-items:flex-start;gap:var(--an-space-1);padding:var(--an-space-2) var(--an-space-2) var(--an-space-2) var(--an-space-4);border-top:0.5px solid var(--an-divider);transition:var(--an-transition)}
 .dsh-an-row:first-child{border-top:0}
+.dsh-an-row[data-draggable="true"]{cursor:grab;user-select:none;-webkit-user-select:none}
+.dsh-an-row[data-draggable="true"] .dsh-an-text{cursor:grab;user-select:none;-webkit-user-select:none}
+.dsh-an-row[data-draggable="true"] a{cursor:pointer}
+.dsh-an-row[data-draggable="true"] input,.dsh-an-row[data-draggable="true"] textarea,.dsh-an-row[data-draggable="true"] [contenteditable]:not([contenteditable="false"]){cursor:text;user-select:text;-webkit-user-select:text}
+/* Reorder affordance: full-height inner-left edge hit zone from the card left border up to the checkbox boundary; inner badge keeps the 6-dot glyph optically aligned to the checkbox and first line of text with zero corner clipping. */
+.dsh-an-gripAnchor{position:absolute;left:0;top:0;bottom:0;z-index:1;display:flex;width:15px;pointer-events:none}
+.dsh-an-grip{position:relative;box-sizing:border-box;display:flex;align-items:flex-start;justify-content:center;flex:1 1 auto;width:100%;height:100%;padding:calc(var(--an-space-2) + 1px) 0 0 1px;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);opacity:.62;font:inherit;cursor:grab;pointer-events:auto;touch-action:none;transition:var(--an-transition)}
+.dsh-an-gripBadge{display:flex;align-items:center;justify-content:center;flex:none;width:10px;height:18px;border-radius:var(--dsw-radius-sm);transition:var(--an-transition);pointer-events:none}
+.dsh-an-gripIcon{display:block;flex:none;pointer-events:none}
+.dsh-an-grip:active{cursor:grabbing;color:var(--dsw-alias-label-primary);opacity:1}
+.dsh-an-grip:focus-visible{color:var(--dsw-alias-label-primary);opacity:1;outline:0}
+.dsh-an-grip:focus-visible .dsh-an-gripBadge{background:var(--an-hover);outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:0}
+.dsh-an-popover[data-reordering="true"],.dsh-an-popover[data-reordering="true"] *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.dsh-an-popover[data-reordering="true"] .dsh-an-actions{opacity:0!important;pointer-events:none!important}
+.dsh-an-popover[data-reordering="true"] .dsh-an-row:not([data-dragging="true"]) .dsh-an-grip{opacity:0!important;pointer-events:none!important}
+.dsh-an-row[data-dragging="true"]{background:var(--an-hover)}
+.dsh-an-row[data-dragging="true"]>.dsh-an-check,.dsh-an-row[data-dragging="true"] .dsh-an-text,.dsh-an-row[data-dragging="true"] .dsh-an-meta{opacity:.42}
+.dsh-an-row[data-dragging="true"] .dsh-an-grip{color:var(--dsw-alias-label-primary);opacity:1;pointer-events:none}
+.dsh-an-row[data-drop]{z-index:2}
+.dsh-an-row[data-drop="before"]::before,.dsh-an-row[data-drop="after"]::before{content:"";position:absolute;left:calc(var(--an-space-4) + 5px);right:var(--an-space-3);height:2px;border-radius:var(--an-radius-pill);corner-shape:round;background:var(--dsw-alias-state-business-primary);pointer-events:none}
+.dsh-an-row[data-drop="before"]::after,.dsh-an-row[data-drop="after"]::after{content:"";position:absolute;left:var(--an-space-4);width:6px;height:6px;box-sizing:border-box;border-radius:var(--an-radius-pill);corner-shape:round;background:var(--dsw-alias-settings-card-fill);box-shadow:inset 0 0 0 2px var(--dsw-alias-state-business-primary);pointer-events:none}
+.dsh-an-row[data-drop="before"]::before{top:-1px}
+.dsh-an-row[data-drop="before"]::after{top:-3px}
+.dsh-an-row[data-drop="after"]::before{bottom:-1px}
+.dsh-an-row[data-drop="after"]::after{bottom:-3px}
+.dsh-an-row:first-child[data-drop="before"]::before{top:4px}
+.dsh-an-row:first-child[data-drop="before"]::after{top:2px}
+.dsh-an-row:last-child[data-drop="after"]::before{bottom:4px}
+.dsh-an-row:last-child[data-drop="after"]::after{bottom:2px}
+.dsh-an-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ── 6 一行便笺 · 勾选圈 14px，命中区 24px ─────────────────────────── */
 .dsh-an-check{display:flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;margin:-2px 0 0;padding:0;border:0;border-radius:var(--an-radius-pill);corner-shape:round;background:transparent;color:transparent;font:inherit;cursor:pointer;transition:var(--an-transition)}
@@ -77,10 +107,10 @@ body{--an-space-1:4px;--an-space-2:8px;--an-space-3:12px;--an-space-4:16px;--an-
 .dsh-an-check:active .dsh-an-checkCircle{transform:scale(.9)}
 .dsh-an-check[aria-checked="true"] .dsh-an-checkCircle{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground)}
 .dsh-an-itemBody{display:flex;flex:1;flex-direction:column;gap:var(--an-space-1);min-width:0}
-.dsh-an-text{display:block;width:100%;margin:0;padding:0;border:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:var(--an-fs-row);line-height:var(--an-lh-row);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;user-select:text;-webkit-user-select:text}
+.dsh-an-text{display:block;width:100%;margin:0;padding:0;border:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:var(--an-fs-row);line-height:var(--an-lh-row);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;user-select:text;-webkit-user-select:text;transition:opacity var(--an-dur-fast) var(--an-ease)}
 .dsh-an-rowDone .dsh-an-text{color:var(--dsw-alias-label-secondary);text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--dsw-alias-label-tertiary)}
 .dsh-an-rowFoot{display:flex;align-items:center;justify-content:space-between;gap:var(--an-space-2);min-height:24px}
-.dsh-an-meta{flex:0 1 auto;min-width:0;overflow:hidden;font-size:var(--an-fs-caption);line-height:var(--an-lh-caption);color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;text-overflow:ellipsis}
+.dsh-an-meta{flex:0 1 auto;min-width:0;overflow:hidden;font-size:var(--an-fs-caption);line-height:var(--an-lh-caption);color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;text-overflow:ellipsis;transition:opacity var(--an-dur-fast) var(--an-ease)}
 
 /* ── 7 行操作 · 图标按钮 H24/R8，触摸端常显 ────────────────────────── */
 .dsh-an-actions{display:flex;flex:none;gap:var(--an-space-1)}
@@ -91,7 +121,7 @@ body{--an-space-1:4px;--an-space-2:8px;--an-space-3:12px;--an-space-4:16px;--an-
 
 /* ── 8 就地编辑 · 保存/取消为紧凑描边按钮 ──────────────────────────── */
 .dsh-an-edit{display:flex;flex-direction:column;gap:var(--an-space-1);width:100%}
-.dsh-an-editInput{display:block;width:100%;box-sizing:border-box;min-height:var(--an-lh-row);max-height:160px;padding:var(--an-space-1) var(--an-space-2);border:0.5px solid var(--an-field-line);border-radius:var(--dsw-radius-sm);background:var(--an-field);color:var(--dsw-alias-label-primary);font:inherit;font-size:var(--an-fs-row);line-height:var(--an-lh-row);outline:0;resize:none;overflow-y:auto;overflow-x:hidden;transition:var(--an-transition)}
+.dsh-an-editInput{display:block;width:100%;box-sizing:border-box;min-height:var(--an-lh-row);max-height:160px;padding:var(--an-space-1) var(--an-space-2);border:0.5px solid var(--an-field-line);border-radius:var(--dsw-radius-sm);background:var(--an-field);color:var(--dsw-alias-label-primary);font:inherit;font-size:var(--an-fs-row);line-height:var(--an-lh-row);outline:0;resize:none;overflow-y:auto;overflow-x:hidden;cursor:text;user-select:text;-webkit-user-select:text;transition:var(--an-transition)}
 .dsh-an-editInput:focus{border-color:var(--dsw-alias-state-business-primary)}
 .dsh-an-editActions{display:flex;align-items:center;gap:var(--an-space-1)}
 .dsh-an-editHint{flex:1 1 auto;min-width:0;margin-left:auto;overflow:hidden;font-size:var(--an-fs-caption);line-height:var(--an-lh-caption);text-align:right;color:var(--dsw-alias-label-secondary);white-space:nowrap;text-overflow:ellipsis}
@@ -231,8 +261,15 @@ body{--an-space-1:4px;--an-space-2:8px;--an-space-3:12px;--an-space-4:16px;--an-
 /* ── 15 悬停 · 只在支持 hover 的设备上启用（触摸端常显操作） ────────── */
 @media (hover:hover){
 .dsh-an-row:hover{background:var(--an-hover)}
+.dsh-an-grip{opacity:0}
+.dsh-an-row:hover .dsh-an-grip{opacity:.72}
+.dsh-an-row:has(:focus-visible) .dsh-an-grip,.dsh-an-row:hover .dsh-an-grip:hover{opacity:1}
+.dsh-an-row[data-dragging="true"] .dsh-an-grip{opacity:1;pointer-events:none}
+.dsh-an-grip:hover{color:var(--dsw-alias-label-primary)}
+.dsh-an-popover[data-reordering="true"] .dsh-an-row:hover{background:transparent}
+.dsh-an-popover[data-reordering="true"] .dsh-an-row[data-dragging="true"]:hover{background:var(--an-hover)}
 .dsh-an-actions{opacity:0;pointer-events:none}
-.dsh-an-row:hover .dsh-an-actions,.dsh-an-row:focus-within .dsh-an-actions{opacity:1;pointer-events:auto}
+.dsh-an-row:hover .dsh-an-actions,.dsh-an-row:has(:focus-visible) .dsh-an-actions{opacity:1;pointer-events:auto}
 .dsh-an-iconBtn:hover{background:var(--an-hover);color:var(--dsw-alias-label-primary)}
 .dsh-an-iconBtnDanger:hover{background:var(--dsw-alias-interactive-bg-hover-danger);color:var(--dsw-alias-state-error-primary)}
 .dsh-an-popClose:hover,.dsh-an-settingsBtn:hover{background:var(--an-hover);color:var(--dsw-alias-label-primary)}
@@ -267,7 +304,7 @@ body{--an-space-1:4px;--an-space-2:8px;--an-space-3:12px;--an-space-4:16px;--an-
 @keyframes dsh-an-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){
 .dsh-an-popover,.dsh-an-rows>.dsh-an-row,.dsh-an-chevron,[data-loading="true"]::after{animation:none}
-.dsh-an-popover,.dsh-an-row,.dsh-an-actions,.dsh-an-iconBtn{transition-duration:1ms}
+.dsh-an-popover,.dsh-an-row,.dsh-an-actions,.dsh-an-iconBtn,.dsh-an-grip,.dsh-an-gripBadge{transition-duration:1ms}
 }
 
 /* ── 17 窄视口 · 390 基准下收紧内边距，主操作全部可达 ──────────────── */

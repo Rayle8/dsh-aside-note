@@ -37,6 +37,26 @@ export const IconChevron = () => h(Glyph, { name: 'IconChevronRightOutlineRegula
 export const IconEmpty = () => h(Glyph, { name: 'IconChecklistOutlineRegular', size: 18 })
 export const IconClose = () => h(Glyph, { name: 'IconCloseOutlineRegular', size: 14 })
 
+/** Crisp 2×3 micro drag grip on a pixel-aligned 6×12 grid; the shared icon set does not ship one. */
+export const IconGrip = () => h(
+  'svg',
+  {
+    className: 'dsh-an-gripIcon',
+    width: 6,
+    height: 12,
+    viewBox: '0 0 6 12',
+    fill: 'currentColor',
+    'aria-hidden': true,
+    focusable: 'false',
+  },
+  h('circle', { cx: 1.75, cy: 2.5, r: 0.85 }),
+  h('circle', { cx: 4.25, cy: 2.5, r: 0.85 }),
+  h('circle', { cx: 1.75, cy: 6, r: 0.85 }),
+  h('circle', { cx: 4.25, cy: 6, r: 0.85 }),
+  h('circle', { cx: 1.75, cy: 9.5, r: 0.85 }),
+  h('circle', { cx: 4.25, cy: 9.5, r: 0.85 }),
+)
+
 /** Wrap one icon-only control in the shared tooltip; a bare button when absent. */
 export function withTooltip(label, node) {
   if (!Tooltip) return node

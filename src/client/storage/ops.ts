@@ -72,7 +72,10 @@ export async function commitList(kind: 'workspace' | 'session', listKey: string,
   })
   const deletes = [...baseById.keys()].filter(id => !nextById.has(id))
   const order = nextItems.map(item => item.id)
-  if (upserts.length === 0 && deletes.length === 0) return true
+  // A drag reorder changes no note body: compare the ids too, or a pure order
+  // change would be acknowledged locally and never reach the host.
+  const orderChanged = order.length !== base.length || order.some((id, index) => id !== base[index].id)
+  if (upserts.length === 0 && deletes.length === 0 && !orderChanged) return true
 
   try {
     const result = await serialize(`${table}:${listKey}`, () => postOp({

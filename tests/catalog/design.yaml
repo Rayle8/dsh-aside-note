@@ -36,16 +36,34 @@ features:
         reviewed: { by: "reviewed-in-chat", at: '2026-11-18', hash: '7735d0c52aa7591c' }
 
       - id: R-NOTE-ORDER
-        statement: 未完成便笺按创建时间倒序排列；已完成便笺按完成时间倒序排列。
-        failure: 新便笺沉到底部、刚完成的找不到，用户重复记录同一件事。
+        statement: 未完成便笺默认按创建时间倒序排列；用户手动调整后按手动顺序排列。已完成便笺按完成时间倒序排列。
+        failure: 新便笺沉到底部、刚完成的找不到，或手动排好的顺序刷新后乱掉，用户重复记录同一件事。
         kind: presentation
         branches:
           - kind: valid
-            text: 新记的排最前，新完成的排在已完成最前
+            text: 默认情况下，新记的排最前，新完成的排在已完成最前
+          - kind: valid
+            text: 用户手动调整后，未完成便笺按用户顺序排列
           - kind: n-a
             reason: 排序规则对任意合法数据都有定义，不存在需要拒绝的输入
-        technique: [不变量]
-        reviewed: { by: "reviewed-in-chat", at: '2026-11-18', hash: '974a043172743bb4' }
+        technique: [不变量, 状态迁移]
+        reviewed: { by: "reviewed-in-chat", at: '2026-12-07', hash: '1177ff82b6b636a0' }
+
+      - id: R-NOTE-REORDER
+        statement: 用户可以拖动未完成便笺调整顺序，也可以用键盘上下键移动；调整后的顺序立即持久化，重开面板、刷新页面或换标签页仍保持。
+        failure: 拖动后顺序跳回默认排序，或换个标签页又乱掉，用户没法按自己的优先级整理事项。
+        kind: state
+        branches:
+          - kind: valid
+            text: 拖到某条便笺之前或之后，它立即移动到该位置并保存
+          - kind: valid
+            text: 键盘上下键每次移动一位，焦点留在该便笺上
+          - kind: invalid
+            text: 已完成便笺、正在编辑的行不能被拖动；拖到自己、拖到已完成区或按 Esc 取消时不改变顺序
+          - kind: boundary
+            text: 第一条不能再上移，最后一条不能再下移；新增便笺仍排在最前
+        technique: [状态迁移, 边界值, 决策表]
+        reviewed: { by: "reviewed-in-chat", at: '2026-12-07', hash: '20c0e05425166754' }
 
       - id: R-NOTE-AGE
         statement: 便笺的时间文案按经过时长分档：不足 1 分钟显示「刚刚」，不足 1 小时按分钟，不足 24 小时按小时，不足 7 天按天，再早显示日期。
