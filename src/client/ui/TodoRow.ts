@@ -4,13 +4,13 @@ import { MAX_TEXT, MOD_LABEL, SEND_SHORTCUT_DEFAULT, isSendModifier } from '../c
 import { appendToConversation } from '../domain/forward'
 import { copyText } from '../domain/clipboard'
 import { metaLabel } from '../domain/items'
-import { IconCheck, IconCopy, IconForward, IconPencil, IconTrash, withTooltip } from './primitives'
+import { IconCheck, IconCopy, IconForward, IconGrip, IconPencil, IconTrash, withTooltip } from './primitives'
 import { reportEvent } from '../rum'
 
 const h = React.createElement
 
 export function TodoRow(props) {
-  const { item, done, say, onToast, onToggle, onStartEdit, onDelete, editing, editDraft, setEditDraft, onEditDraftChange, onFinishEdit, onCancelEdit, editRef, forwardPrefix, forwardPrefixFallback, sendShortcut = SEND_SHORTCUT_DEFAULT, forwarded = false, onForwarded, onUnforwarded } = props
+  const { item, done, say, onToast, onToggle, onStartEdit, onDelete, editing, editDraft, setEditDraft, onEditDraftChange, onFinishEdit, onCancelEdit, editRef, forwardPrefix, forwardPrefixFallback, sendShortcut = SEND_SHORTCUT_DEFAULT, forwarded = false, onForwarded, onUnforwarded, reorder = null, dragging = false, drop = undefined } = props
   const editHintKey = sendShortcut === 'enter' ? 'edit.hintEnter' : 'edit.hintCtrlEnter'
   const [pending, setPending] = React.useState('')
   const mountedRef = React.useRef(true)
@@ -186,7 +186,36 @@ export function TodoRow(props) {
 
   return h(
     'li',
-    { className: done ? 'dsh-an-row dsh-an-rowDone' : 'dsh-an-row' },
+    {
+      className: done ? 'dsh-an-row dsh-an-rowDone' : 'dsh-an-row',
+      'data-note-id': item.id,
+      'data-note-done': done ? 'true' : 'false',
+      'data-draggable': reorder ? 'true' : undefined,
+      'data-dragging': dragging ? 'true' : undefined,
+      'data-drop': drop,
+      onPointerDown: reorder ? reorder.onRowPointerDown : undefined,
+    },
+    // Inner-left edge grip spans full row height from the card's left edge up
+    // to the checkbox hit boundary, while its inner badge keeps the 6-dot icon
+    // optically aligned to the checkbox and first line of text.
+    reorder
+      ? h(
+          'span',
+          { className: 'dsh-an-gripAnchor' },
+          withTooltip(say('item.reorder'), h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsh-an-grip',
+              'aria-label': say('item.reorderHint'),
+              onPointerDown: reorder.onPointerDown,
+              onKeyDown: reorder.onKeyDown,
+              onClick: reorder.onClick,
+            },
+            h('span', { className: 'dsh-an-gripBadge', 'aria-hidden': true }, h(IconGrip, null)),
+          )),
+        )
+      : null,
     h(
       'button',
       {

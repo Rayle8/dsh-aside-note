@@ -158,3 +158,108 @@ cases:
         status: automated
     suites: [nightly, release]
     tags: [time, copy]
+
+  - id: NOTE-010
+    title: 拖动调整未完成便笺顺序并持久化
+    priority: P1
+    class: A
+    rules: [R-NOTE-REORDER, R-NOTE-PERSIST]
+    risk: ux
+    expected:
+      - 拖动把手把一条便笺放到另一条之前或之后，未完成清单立即按新顺序展示
+      - 关闭并重开面板、刷新页面后顺序保持不变
+      - 已完成分区的顺序不受影响
+    automation:
+      - type: integration
+        file: tests/reorder.test.mjs
+        test: NOTE-010 拖动调整未完成便笺顺序并持久化
+        status: automated
+    suites: [pr, nightly, release]
+    tags: [reorder, persistence, drag]
+
+  - id: NOTE-011
+    title: 键盘上下键移动便笺并保持焦点
+    priority: P2
+    class: C
+    rules: [R-NOTE-REORDER]
+    risk: ux
+    expected:
+      - 聚焦拖动把手后，上/下方向键每次把该条移动一位并保存
+      - 第一条按上键、最后一条按下键时顺序不变
+      - 移动后焦点仍在该条便笺的把手上
+    automation:
+      - type: integration
+        file: tests/reorder.test.mjs
+        test: NOTE-011 键盘上下键移动便笺并保持焦点
+        status: automated
+    suites: [nightly, release]
+    tags: [reorder, keyboard, accessibility]
+
+  - id: NOTE-012
+    title: 已完成与编辑中的行不参与拖动
+    priority: P2
+    class: D
+    rules: [R-NOTE-REORDER]
+    risk: ux
+    expected:
+      - 已完成分区的便笺没有拖动把手，无法被拖动
+      - 正在行内编辑的便笺不能开始拖动
+      - 拖到已完成分区不会改变未完成清单的顺序
+    automation:
+      - type: integration
+        file: tests/reorder.test.mjs
+        test: NOTE-012 已完成与编辑中的行不参与拖动
+        status: automated
+    suites: [nightly, release]
+    tags: [reorder, boundary, editing]
+
+  - id: NOTE-013
+    title: 取消拖动不改变顺序
+    priority: P2
+    class: D
+    rules: [R-NOTE-REORDER]
+    risk: ux
+    expected:
+      - 拖到自己、拖到列表空白处或按 Esc 取消后，界面与存储中的顺序都不变
+    automation:
+      - type: integration
+        file: tests/reorder.test.mjs
+        test: NOTE-013 取消拖动不改变顺序
+        status: automated
+    suites: [nightly, release]
+    tags: [reorder, cancel]
+
+  - id: NOTE-014
+    title: 另一标签页新增便笺后手动顺序仍保留
+    priority: P1
+    class: F
+    rules: [R-NOTE-REORDER, R-STORE-MERGE]
+    risk: data_loss
+    expected:
+      - 手动排序后另一标签页新增一条，本页继续操作时手动顺序不被默认创建时间排序覆盖
+      - 另一标签页新增的便笺仍然保留，并排在最前
+    automation:
+      - type: integration
+        file: tests/reorder.test.mjs
+        test: NOTE-014 另一标签页新增便笺后手动顺序仍保留
+        status: automated
+    suites: [pr, nightly, release]
+    tags: [reorder, concurrency, merge]
+
+  - id: NOTE-015
+    title: 宿主模式下拖动只提交顺序并保存
+    priority: P1
+    class: F
+    rules: [R-NOTE-REORDER, R-STORE-HOST-FILE]
+    risk: data_loss
+    expected:
+      - 宿主模式拖动只发送顺序，不重发便笺正文
+      - 重开面板后按宿主中的新顺序展示
+      - 浏览器回退键不因拖动产生新的便笺副本
+    automation:
+      - type: integration
+        file: tests/reorder.test.mjs
+        test: NOTE-015 宿主模式下拖动只提交顺序并保存
+        status: automated
+    suites: [pr, nightly, release]
+    tags: [reorder, host-storage, patch]

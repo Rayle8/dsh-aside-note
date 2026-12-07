@@ -15,6 +15,8 @@
 
 ## next-released
 
+- **测试：** 新增 `R-NOTE-ORDER` 的手动排序分支与 `R-NOTE-REORDER` 规则，补 6 条 NOTE 用例（拖动、键盘、取消、并发合并、宿主只提交顺序），新增 `tests/reorder.test.mjs`；本地回退合并改为保留写入方顺序，宿主模式下的纯顺序变更不再被 `commitList` 当成“无变化”跳过。
+
 ## 1.2.1
 
 - **市场上架：** `package.json` 增加 `engines.dsh`（`>=0.2.1-alpha.3 <0.3.0-0`），插件市场不再显示「未声明宿主要求」。下限取自实际用到的能力：`conversation.hero.options` 插槽自 0.2.1-alpha.3 起才有，宿主文件存储依赖的 `storageDomain` 在 0.2.1 线已默认随 profile 装配；上限按当前验证过的 0.2.x 线收敛。

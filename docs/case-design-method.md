@@ -126,10 +126,10 @@ npm run design:review -- --strict             # P0 规则未评审时退出 1（
 ## 7. 当前状态
 
 ```text
-64 条用例（全部自动化）· 38 条规则（38/38 已覆盖、38/38 已人工评审）· 4 条不变量
+80 条用例（全部自动化）· 44 条规则（44/44 已覆盖、44/44 已人工评审）· 4 条不变量
 ```
 
-目录里已没有 `planned` 用例：上一版的 12 条全部实现并接上 `automation`，`catalog:check` 的 `by state` 现在是 `automated=58 planned=0`。
+目录里已没有 `planned` 用例，`catalog:check` 的 `by state` 现在是 `automated=80 planned=0`。
 
 ## 参考
 

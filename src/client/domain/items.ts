@@ -96,6 +96,28 @@ export function compareDoneItems(a, b) {
   return bCreated - aCreated
 }
 
+/**
+ * Move one note next to another while keeping every other note in place.
+ *
+ * The list stores the user's order directly, so a reorder is a reordering of
+ * the record's `items`, not a separate rank field. Returns null when either id
+ * is missing or the move would leave the list unchanged, so callers can skip a
+ * pointless write and a misleading toast.
+ */
+export function moveItem(items: any[], sourceId: string, targetId: string, after: boolean): any[] | null {
+  const list = Array.isArray(items) ? items : []
+  const sourceIndex = list.findIndex(item => item && item.id === sourceId)
+  const targetIndex = list.findIndex(item => item && item.id === targetId)
+  if (sourceIndex < 0 || targetIndex < 0 || sourceIndex === targetIndex) return null
+  const next = list.slice()
+  const [moved] = next.splice(sourceIndex, 1)
+  const remainingIndex = next.findIndex(item => item && item.id === targetId)
+  if (remainingIndex < 0) return null
+  next.splice(after ? remainingIndex + 1 : remainingIndex, 0, moved)
+  if (next.every((item, index) => item === list[index])) return null
+  return next
+}
+
 /** Done notes show creation and completion age; open ones show creation age only. */
 export function metaLabel(item, say, localeId) {
   const created = ageLabel(item && item.createdAt, say, localeId)

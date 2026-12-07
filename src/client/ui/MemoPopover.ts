@@ -24,6 +24,7 @@ import { useComposerDraft } from './useComposerDraft'
 import { useNoteActions } from './useNoteActions'
 import { useClearConfirm } from './useClearConfirm'
 import { useListEdge } from './useListEdge'
+import { useReorder } from './useReorder'
 import { useOutsideDismiss } from './useOutsideDismiss'
 import { saveEditDraft } from '../storage/drafts'
 import { compareDoneItems } from '../domain/items'
@@ -140,6 +141,7 @@ export function MemoPopover(props) {
   const doneItems = items.filter(item => item.done).sort(compareDoneItems)
   const openCount = openItems.length
   const total = items.length
+  const reorder = useReorder({ items, commit, report, say, scopeKind: scope.kind })
   const { listRef, listHasMore, syncListEdge } = useListEdge({ items, showOpen, showDone })
   useOutsideDismiss(panelRef, props.anchorRef, props.onClose)
 
@@ -204,6 +206,10 @@ export function MemoPopover(props) {
     forwarded: forwardedIds[item.id] === true,
     onForwarded: rememberForwarded,
     onUnforwarded: unrememberForwarded,
+    // A row being edited cannot start a drag.
+    reorder: editingId === item.id ? null : reorder.handleProps(item),
+    dragging: reorder.draggingOf(item.id),
+    drop: reorder.dropOf(item.id),
   })
 
   const content = h(
@@ -213,6 +219,7 @@ export function MemoPopover(props) {
       className: props.placement === 'right' ? 'dsh-an-popover dsh-an-popoverRight' : 'dsh-an-popover',
       style,
       'data-settings': showSettings ? 'true' : undefined,
+      'data-reordering': reorder.drag ? 'true' : undefined,
       role: 'dialog',
       'aria-label': say('popover.title'),
     },
@@ -312,6 +319,7 @@ export function MemoPopover(props) {
       askClearConfirm,
       dismissClearConfirm,
       confirmClearDone,
+      announcement: reorder.announcement,
     }),
     h(
       'div',

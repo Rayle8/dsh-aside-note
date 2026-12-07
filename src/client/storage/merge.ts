@@ -12,8 +12,10 @@
  * A deletion made in another tab is not observable from here, so a concurrent
  * write can bring that note back. Losing a note is worse than reviving one.
  *
- * The result is ordered newest-created first, the order the list maintains when
- * a note is added.
+ * Order belongs to the writer: `incoming` is this tab's list, so it keeps the
+ * user's manual order instead of sorting by creation time again. Notes only
+ * another tab has seen are new additions and go to the front, newest first,
+ * matching where a freshly added note lands.
  */
 const stampOf = item => {
   if (item && Number.isFinite(item.updatedAt)) return item.updatedAt
@@ -44,5 +46,20 @@ export function mergeItems(existing, incoming, base = null) {
   }
   for (const id of removed) byId.delete(id)
 
-  return [...byId.values()].sort((a, b) => createdOf(b) - createdOf(a))
+  // `incoming` wins the order: it is the list this tab is writing, and the
+  // user may have dragged it into a deliberate order that a createdAt sort
+  // would silently undo.
+  const ordered = []
+  const placed = new Set()
+  for (const item of incoming) {
+    const chosen = item && byId.get(item.id)
+    if (!chosen || placed.has(chosen.id)) continue
+    placed.add(chosen.id)
+    ordered.push(chosen)
+  }
+  // Only another tab could add an id this tab never saw; keep it, newest first.
+  const leftovers = [...byId.values()]
+    .filter(item => !placed.has(item.id))
+    .sort((a, b) => createdOf(b) - createdOf(a))
+  return [...leftovers, ...ordered]
 }
