@@ -15,6 +15,8 @@
 
 ## next-released
 
+## 1.2.2
+
 - **测试：** 新增 `R-NOTE-ORDER` 的手动排序分支与 `R-NOTE-REORDER` 规则，补 6 条 NOTE 用例（拖动、键盘、取消、并发合并、宿主只提交顺序），新增 `tests/reorder.test.mjs`；本地回退合并改为保留写入方顺序，宿主模式下的纯顺序变更不再被 `commitList` 当成“无变化”跳过。
 
 ## 1.2.1

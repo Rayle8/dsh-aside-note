@@ -6,6 +6,8 @@ This file records user-visible changes only. Screenshots, marketplace listing ma
 
 ## next-released
 
+## 1.2.2
+
 <!-- app-update-notes:en:start -->
 ### Added
 - **Drag to reorder:** open notes can be reordered directly by dragging the row (outside interactive controls) or by using the micro-grip nestled inside the row's left edge — or by focusing the grip and pressing the up/down arrow keys. The new order is saved immediately and survives closing the panel, refreshing and switching tabs. Completed notes keep their completion-time order and have no handle. The reorder is sent to the host as an order-only update, so concurrent notes from other tabs are not rewritten.
