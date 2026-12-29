@@ -6,6 +6,16 @@ This file records user-visible changes only. Screenshots, marketplace listing ma
 
 ## next-released
 
+<!-- app-update-notes:en:start -->
+### Fixed
+- **Host storage routes accept DSH 0.2.3+ pre-admitted sessions:** DSH `0.3` / `0.4` (and `0.2.3+`) WebServer admits requests before routing and passes the admitted `peer` to the handler; the store routes now honor that peer instead of re-running the connection admission check, fixing the "Note storage is temporarily unavailable" notice while keeping the legacy fallback for DSH `0.2.2-rc.5` and earlier.
+<!-- app-update-notes:en:end -->
+
+<!-- app-update-notes:zh:start -->
+### 修复
+- **宿主存储路由接受 DSH `0.2.3+` 前置鉴权会话：** DSH `0.3` / `0.4`（及 `0.2.3+`）的 WebServer 会在路由前完成鉴权并把 `peer` 传入处理函数；便笺存储路由现直接接受该 `peer`，不再重复调用连接鉴权，修复出现「便笺存储暂不可用」提示的问题，同时为 DSH `0.2.2-rc.5` 及更早版本保留原有回退。
+<!-- app-update-notes:zh:end -->
+
 ## 1.2.3
 
 <!-- app-update-notes:en:start -->

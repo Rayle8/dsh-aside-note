@@ -32,19 +32,31 @@ const BODY_LIMIT = 2 * 1024 * 1024
  * Apply the Host/Origin fence and, when the host exposes it, the shared
  * browser-session authentication.
  *
- * DSH 0.3+ drops `requestRejection` and admits a request through
- * `connection.admit(request)`, which returns `{ peer }` when the session is
- * valid or `{ rejection }` on failure; 0.2.x exposes `requestRejection`.
- * When the host exposes `admit`, it is the authoritative authentication
- * source: accept only an outcome carrying a peer with no rejection, and treat
- * a throw as a refusal (fail closed) without falling back to another check.
- * Only when `admit` is absent does the 0.2.x fallback chain apply:
- * `requestRejection` first, then the carrier-independent Origin check.
+ * DSH 0.2.3+ (including 0.3 and 0.4) runs the WebServer's admission gate
+ * (`webserver/authorize`) before invoking a route handler and passes the
+ * admitted `admission.peer` as the handler's third argument. In that
+ * three-argument shape the WebServer already owns authentication, so this
+ * function only validates the peer it handed us and never re-runs
+ * `connection.admit(request)` (which would fail when `connection.authentication`
+ * is not injected into this plugin's Cordis context). A well-formed, non-null
+ * peer object whose `signal` is not aborted is accepted; anything else is
+ * refused. A missing peer signals the older two-argument shape (DSH
+ * 0.2.2-rc.5 and earlier) and keeps the legacy chain: `connection.admit`
+ * is authoritative when exposed (fail closed on throw), otherwise
+ * `requestRejection`, then the carrier-independent Origin check.
  * @param {any} ctx
  * @param {import('node:http').IncomingMessage} request
+ * @param {unknown} [peer] WebServer pre-admission peer (DSH 0.2.3+).
  * @returns {boolean}
  */
-function authorized(ctx, request) {
+function authorized(ctx, request, peer) {
+  if (peer !== undefined) {
+    if (peer === null || typeof peer !== 'object') return false
+    if (peer.signal && typeof peer.signal === 'object' && peer.signal.aborted === true) {
+      return false
+    }
+    return true
+  }
   const connection = typeof ctx?.get === 'function' ? ctx.get('connection') : undefined
   if (connection && typeof connection.admit === 'function') {
     try {
@@ -251,8 +263,8 @@ export function registerStoreRoutes(server, options) {
   const main = server.register({
     kind: 'exact',
     path: STORE_PATH,
-    handler: async (request, response) => {
-      if (!authorized(ctx, request)) {
+    handler: async (request, response, peer) => {
+      if (!authorized(ctx, request, peer)) {
         sendJson(response, 403, { ok: false, code: 'STORE_FORBIDDEN', message: 'forbidden' })
         return
       }
@@ -301,8 +313,8 @@ export function registerStoreRoutes(server, options) {
   const location = server.register({
     kind: 'exact',
     path: LOCATION_PATH,
-    handler: async (request, response) => {
-      if (!authorized(ctx, request)) {
+    handler: async (request, response, peer) => {
+      if (!authorized(ctx, request, peer)) {
         sendJson(response, 403, { ok: false, code: 'STORE_FORBIDDEN', message: 'forbidden' })
         return
       }
@@ -313,8 +325,8 @@ export function registerStoreRoutes(server, options) {
   const reveal = server.register({
     kind: 'exact',
     path: REVEAL_PATH,
-    handler: async (request, response) => {
-      if (!authorized(ctx, request)) {
+    handler: async (request, response, peer) => {
+      if (!authorized(ctx, request, peer)) {
         sendJson(response, 403, { ok: false, code: 'STORE_FORBIDDEN', message: 'forbidden' })
         return
       }

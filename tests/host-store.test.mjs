@@ -364,6 +364,57 @@ test('connection.admit takes precedence over requestRejection', async () => {
   assert.equal(res.status, 200, 'an admitted session wins even when requestRejection denies')
 })
 
+const missingInjectAdmit = () => {
+  throw new Error('cannot get property "connection.authentication" without inject')
+}
+
+async function endpointStatuses(connection, peer) {
+  const server = fakeServer()
+  const store = await storeWith(fakeDomain())
+  registerStoreRoutes(server, { ctx: connectionCtx(connection), store })
+  const requests = [
+    [STORE_PATH, 'GET'],
+    [LOCATION_PATH, 'GET'],
+    [REVEAL_PATH, 'POST'],
+  ]
+  const statuses = []
+  for (const [pathName, method] of requests) {
+    const res = response()
+    await server.route(pathName).handler(request(method), res, peer)
+    statuses.push(res)
+  }
+  return statuses
+}
+
+test('store routes honor the WebServer admission peer without calling connection.admit', async () => {
+  for (const peer of [{}, { id: 'browser', signal: { aborted: false } }]) {
+    const [storeRes, locationRes, revealRes] = await endpointStatuses({ admit: missingInjectAdmit }, peer)
+    assert.equal(storeRes.status, 200, `STORE_PATH must admit peer ${JSON.stringify(peer)}`)
+    assert.equal(storeRes.body.ok, true)
+    assert.equal(locationRes.status, 200, `LOCATION_PATH must admit peer ${JSON.stringify(peer)}`)
+    assert.equal(locationRes.body.ok, true)
+    assert.notEqual(revealRes.status, 403, `REVEAL_PATH must not forbid peer ${JSON.stringify(peer)}`)
+  }
+})
+
+test('store routes refuse a missing, malformed or aborted WebServer admission peer', async () => {
+  for (const peer of [{ signal: { aborted: true } }, null, false, 'bad']) {
+    const statuses = await endpointStatuses({ admit: missingInjectAdmit }, peer)
+    for (const res of statuses) {
+      assert.equal(res.status, 403, `peer ${JSON.stringify(peer)} must be refused`)
+      assert.equal(res.body.code, 'STORE_FORBIDDEN')
+    }
+  }
+})
+
+test('store routes fail closed without a WebServer peer when connection.admit throws', async () => {
+  const statuses = await endpointStatuses({ admit: missingInjectAdmit }, undefined)
+  for (const res of statuses) {
+    assert.equal(res.status, 403)
+    assert.equal(res.body.code, 'STORE_FORBIDDEN')
+  }
+})
+
 test('STORE-027 宿主模式 400 条仍可新增', async () => {
   const store = await storeWith(fakeDomain())
   const notes = Array.from({ length: 400 }, (_, index) => ({
