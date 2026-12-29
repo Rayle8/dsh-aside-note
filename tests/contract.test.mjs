@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { compareVersions } from '../tools/release.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = name => fs.readFileSync(path.join(root, name), 'utf8')
@@ -10,6 +11,25 @@ const exists = name => fs.existsSync(path.join(root, name))
 
 /** The locale ids the DSH client ships; the plugin follows them one for one. */
 const LOCALE_IDS = ['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt']
+
+test('package declares DSH 0.2.x through 0.4.x with a prerelease-guarded upper bound', () => {
+  const manifest = JSON.parse(read('package.json'))
+  assert.equal(manifest.engines.dsh, '>=0.2.1-alpha.3 <0.5.0-0')
+  const comparators = manifest.engines.dsh.split(/\s+/)
+  assert.deepEqual(comparators, ['>=0.2.1-alpha.3', '<0.5.0-0'])
+  const lower = comparators[0].slice(2)
+  const upper = comparators[1].slice(1)
+  assert.match(upper, /^\d+\.\d+\.\d+-0$/, 'the upper bound needs the -0 prerelease sentinel')
+  for (const candidate of ['0.2.1-alpha.3', '0.3.0-rc.5', '0.4.0-rc.1', '0.4.9']) {
+    assert.ok(compareVersions(candidate, lower) >= 0, `${candidate} must satisfy >=${lower}`)
+    assert.ok(compareVersions(candidate, upper) < 0, `${candidate} must satisfy <${upper}`)
+  }
+  // `-0` sorts below every prerelease of 0.5.0, so an includePrerelease-aware
+  // matcher rejects 0.5.0-alpha.1 and 0.5.0-rc.1 instead of admitting them.
+  for (const candidate of ['0.5.0-alpha.1', '0.5.0-rc.1', '0.5.0']) {
+    assert.ok(compareVersions(candidate, upper) >= 0, `${candidate} must be outside <${upper}`)
+  }
+})
 
 test('package declares the DSH bundle and web client halves', () => {
   const manifest = JSON.parse(read('package.json'))

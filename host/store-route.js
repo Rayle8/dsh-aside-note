@@ -31,12 +31,33 @@ const BODY_LIMIT = 2 * 1024 * 1024
 /**
  * Apply the Host/Origin fence and, when the host exposes it, the shared
  * browser-session authentication.
+ *
+ * DSH 0.3+ drops `requestRejection` and admits a request through
+ * `connection.admit(request)`, which returns `{ peer }` when the session is
+ * valid or `{ rejection }` on failure; 0.2.x exposes `requestRejection`.
+ * Prefer `admit` when present and accept only an outcome carrying a peer with
+ * no rejection. Fall back to `requestRejection` when `admit` is absent or
+ * throws, and to the carrier-independent Origin check when neither connection
+ * service works.
  * @param {any} ctx
  * @param {import('node:http').IncomingMessage} request
  * @returns {boolean}
  */
 function authorized(ctx, request) {
   const connection = typeof ctx?.get === 'function' ? ctx.get('connection') : undefined
+  if (connection && typeof connection.admit === 'function') {
+    try {
+      const outcome = connection.admit(request)
+      return Boolean(
+        outcome
+        && typeof outcome === 'object'
+        && outcome.peer != null
+        && outcome.rejection === undefined,
+      )
+    } catch {
+      // Fall through to the 0.2.x check, then the Origin fence.
+    }
+  }
   if (connection && typeof connection.requestRejection === 'function') {
     try {
       return connection.requestRejection(request) === undefined

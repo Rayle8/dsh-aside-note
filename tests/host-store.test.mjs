@@ -247,6 +247,100 @@ test('store routes honor the shared browser-session check when available', async
   assert.equal(res.status, 403)
 })
 
+function connectionCtx(connection) {
+  return {
+    get(name) {
+      return name === 'connection' ? connection : undefined
+    },
+  }
+}
+
+async function storeStatus(connection, headers = {}) {
+  const server = fakeServer()
+  const store = await storeWith(fakeDomain())
+  registerStoreRoutes(server, { ctx: connectionCtx(connection), store })
+  const res = response()
+  await server.route(STORE_PATH).handler(request('GET', headers), res)
+  return res
+}
+
+test('store routes honor DSH 0.3+ connection.admit rejections', async () => {
+  for (const rejection of [401, 403, 503]) {
+    const res = await storeStatus({ admit: () => ({ rejection }) })
+    assert.equal(res.status, 403, `a ${rejection} rejection must surface as 403`)
+    assert.equal(res.body.code, 'STORE_FORBIDDEN')
+  }
+})
+
+test('store routes admit a DSH 0.3+ session with a peer', async () => {
+  const res = await storeStatus({ admit: () => ({ peer: { id: 'browser' } }) })
+  assert.equal(res.status, 200)
+  assert.equal(res.body.ok, true)
+})
+
+test('store routes refuse malformed connection.admit outcomes', async () => {
+  for (const outcome of [{ peer: undefined }, { peer: null }, {}, null, undefined]) {
+    const res = await storeStatus({ admit: () => outcome })
+    assert.equal(res.status, 403, `outcome ${JSON.stringify(outcome)} must not admit a request`)
+    assert.equal(res.body.code, 'STORE_FORBIDDEN')
+  }
+})
+
+test('store routes fall back when connection.admit throws', async () => {
+  const throwingAdmit = () => {
+    throw new Error('admit unavailable')
+  }
+
+  let res = await storeStatus({
+    admit: throwingAdmit,
+    requestRejection: () => undefined,
+  })
+  assert.equal(res.status, 200, 'a throwing admit falls back to requestRejection')
+
+  res = await storeStatus({
+    admit: throwingAdmit,
+    requestRejection: () => 401,
+  })
+  assert.equal(res.status, 403, 'a requestRejection denial still applies after admit throws')
+
+  res = await storeStatus({ admit: throwingAdmit })
+  assert.equal(res.status, 200, 'without requestRejection the same-origin check applies')
+
+  res = await storeStatus({ admit: throwingAdmit }, { 'sec-fetch-site': 'cross-site' })
+  assert.equal(res.status, 403, 'without a connection service a cross-site request is refused')
+
+  res = await storeStatus({
+    requestRejection: () => {
+      throw new Error('legacy check unavailable')
+    },
+  })
+  assert.equal(res.status, 200, 'a throwing requestRejection falls back to sameOrigin')
+
+  res = await storeStatus(
+    {
+      requestRejection: () => {
+        throw new Error('legacy check unavailable')
+      },
+    },
+    { 'sec-fetch-site': 'cross-site' },
+  )
+  assert.equal(res.status, 403, 'the Origin fence remains the final fallback')
+})
+
+test('connection.admit takes precedence over requestRejection', async () => {
+  let res = await storeStatus({
+    admit: () => ({ rejection: 401 }),
+    requestRejection: () => undefined,
+  })
+  assert.equal(res.status, 403, 'an admit rejection wins even when requestRejection allows')
+
+  res = await storeStatus({
+    admit: () => ({ peer: { id: 'browser' } }),
+    requestRejection: () => 403,
+  })
+  assert.equal(res.status, 200, 'an admitted session wins even when requestRejection denies')
+})
+
 test('STORE-027 宿主模式 400 条仍可新增', async () => {
   const store = await storeWith(fakeDomain())
   const notes = Array.from({ length: 400 }, (_, index) => ({

@@ -6,6 +6,16 @@ This file records user-visible changes only. Screenshots, marketplace listing ma
 
 ## next-released
 
+<!-- app-update-notes:en:start -->
+### Changed
+- **Broader host compatibility:** `engines.dsh` now covers DSH `0.2.x`, `0.3.x` and `0.4.x` (`>=0.2.1-alpha.3 <0.5.0-0`), and the host store routes authenticate sessions through the `connection.admit()` interface used by DSH `0.3` / `0.4` while keeping the `0.2.x` `requestRejection()` and Origin fallbacks.
+<!-- app-update-notes:en:end -->
+
+<!-- app-update-notes:zh:start -->
+### 变更
+- **扩大宿主兼容范围：** `engines.dsh` 现覆盖 DSH `0.2.x`、`0.3.x` 与 `0.4.x`（`>=0.2.1-alpha.3 <0.5.0-0`）；宿主存储路由改用 DSH `0.3` / `0.4` 的 `connection.admit()` 会话鉴权接口，同时保留 `0.2.x` 的 `requestRejection()` 与同源回退。
+<!-- app-update-notes:zh:end -->
+
 ## 1.2.2
 
 <!-- app-update-notes:en:start -->
