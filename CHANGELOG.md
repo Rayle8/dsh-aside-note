@@ -6,6 +6,8 @@ This file records user-visible changes only. Screenshots, marketplace listing ma
 
 ## next-released
 
+## 1.2.3
+
 <!-- app-update-notes:en:start -->
 ### Changed
 - **Broader host compatibility:** `engines.dsh` now covers DSH `0.2.x`, `0.3.x` and `0.4.x` (`>=0.2.1-alpha.3 <0.5.0-0`), and the host store routes authenticate sessions through the `connection.admit()` interface used by DSH `0.3` / `0.4` while keeping the `0.2.x` `requestRejection()` and Origin fallbacks.
