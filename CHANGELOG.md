@@ -6,6 +6,8 @@ This file records user-visible changes only. Screenshots, marketplace listing ma
 
 ## next-released
 
+## 1.2.4
+
 <!-- app-update-notes:en:start -->
 ### Fixed
 - **Host storage routes accept DSH 0.2.3+ pre-admitted sessions:** DSH `0.3` / `0.4` (and `0.2.3+`) WebServer admits requests before routing and passes the admitted `peer` to the handler; the store routes now honor that peer instead of re-running the connection admission check, fixing the "Note storage is temporarily unavailable" notice while keeping the legacy fallback for DSH `0.2.2-rc.5` and earlier.
