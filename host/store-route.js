@@ -35,10 +35,11 @@ const BODY_LIMIT = 2 * 1024 * 1024
  * DSH 0.3+ drops `requestRejection` and admits a request through
  * `connection.admit(request)`, which returns `{ peer }` when the session is
  * valid or `{ rejection }` on failure; 0.2.x exposes `requestRejection`.
- * Prefer `admit` when present and accept only an outcome carrying a peer with
- * no rejection. Fall back to `requestRejection` when `admit` is absent or
- * throws, and to the carrier-independent Origin check when neither connection
- * service works.
+ * When the host exposes `admit`, it is the authoritative authentication
+ * source: accept only an outcome carrying a peer with no rejection, and treat
+ * a throw as a refusal (fail closed) without falling back to another check.
+ * Only when `admit` is absent does the 0.2.x fallback chain apply:
+ * `requestRejection` first, then the carrier-independent Origin check.
  * @param {any} ctx
  * @param {import('node:http').IncomingMessage} request
  * @returns {boolean}
@@ -55,7 +56,8 @@ function authorized(ctx, request) {
         && outcome.rejection === undefined,
       )
     } catch {
-      // Fall through to the 0.2.x check, then the Origin fence.
+      // A host exposing `admit` owns authentication; an error denies.
+      return false
     }
   }
   if (connection && typeof connection.requestRejection === 'function') {

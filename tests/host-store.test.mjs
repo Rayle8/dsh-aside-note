@@ -286,28 +286,45 @@ test('store routes refuse malformed connection.admit outcomes', async () => {
   }
 })
 
-test('store routes fall back when connection.admit throws', async () => {
+test('store routes fail closed when connection.admit throws', async () => {
   const throwingAdmit = () => {
     throw new Error('admit unavailable')
   }
 
-  let res = await storeStatus({
-    admit: throwingAdmit,
-    requestRejection: () => undefined,
-  })
-  assert.equal(res.status, 200, 'a throwing admit falls back to requestRejection')
+  let res = await storeStatus({ admit: throwingAdmit })
+  assert.equal(res.status, 403, 'a throwing admit refuses even when Origin and Sec-Fetch-Site are absent')
+  assert.equal(res.body.code, 'STORE_FORBIDDEN')
 
   res = await storeStatus({
     admit: throwingAdmit,
-    requestRejection: () => 401,
+    requestRejection: () => undefined,
   })
-  assert.equal(res.status, 403, 'a requestRejection denial still applies after admit throws')
+  assert.equal(res.status, 403, 'a throwing admit refuses even when requestRejection would allow')
 
-  res = await storeStatus({ admit: throwingAdmit })
-  assert.equal(res.status, 200, 'without requestRejection the same-origin check applies')
+  res = await storeStatus(
+    { admit: throwingAdmit },
+    { origin: 'http://127.0.0.1:53272', 'sec-fetch-site': 'same-origin' },
+  )
+  assert.equal(res.status, 403, 'a throwing admit refuses even for same-origin headers')
 
   res = await storeStatus({ admit: throwingAdmit }, { 'sec-fetch-site': 'cross-site' })
-  assert.equal(res.status, 403, 'without a connection service a cross-site request is refused')
+  assert.equal(res.status, 403, 'a throwing admit refuses cross-site requests too')
+
+  res = await storeStatus({
+    admit: throwingAdmit,
+    requestRejection: () => {
+      throw new Error('legacy check unavailable')
+    },
+  })
+  assert.equal(res.status, 403, 'a throwing admit refuses even when the legacy check also throws')
+})
+
+test('store routes fall back to requestRejection and sameOrigin when connection.admit is absent', async () => {
+  let res = await storeStatus({ requestRejection: () => undefined })
+  assert.equal(res.status, 200, 'without admit, an allowing requestRejection admits the request')
+
+  res = await storeStatus({ requestRejection: () => 401 })
+  assert.equal(res.status, 403, 'without admit, a denying requestRejection refuses the request')
 
   res = await storeStatus({
     requestRejection: () => {
@@ -322,9 +339,15 @@ test('store routes fall back when connection.admit throws', async () => {
         throw new Error('legacy check unavailable')
       },
     },
-    { 'sec-fetch-site': 'cross-site' },
+    { origin: 'http://127.0.0.1:53272', 'sec-fetch-site': 'same-origin' },
   )
-  assert.equal(res.status, 403, 'the Origin fence remains the final fallback')
+  assert.equal(res.status, 200, 'a same-origin request still passes the Origin fence')
+
+  res = await storeStatus({}, { 'sec-fetch-site': 'cross-site' })
+  assert.equal(res.status, 403, 'without any connection check, cross-site is refused')
+
+  res = await storeStatus({}, { origin: 'http://evil.example' })
+  assert.equal(res.status, 403, 'without any connection check, a foreign Origin is refused')
 })
 
 test('connection.admit takes precedence over requestRejection', async () => {
